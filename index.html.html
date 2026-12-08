@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#101c32">
+<meta name="description" content="Демонстрационный прототип диалоговой аналитики для группы компаний «Вектор». Тестовое задание, Степкин Александр Юрьевич, 08.12.2026.">
+<title>VECTOR INTELLIGENCE — аналитика группы</title>
+<style>
+:root{
+ --bg:#f4f6fa;--panel:#fff;--ink:#17243a;--muted:#758198;--line:#e6eaf1;
+ --nav:#101c32;--nav2:#1a2a46;--blue:#3868e8;--blue-soft:#edf2ff;
+ --green:#16866b;--green-soft:#eaf7f2;--amber:#a96b12;--amber-soft:#fff5e3;
+ --red:#c34d55;--red-soft:#fff0f0;--shadow:0 10px 30px rgba(27,43,72,.06);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input{font:inherit}button{cursor:pointer}
+.app{min-height:100vh;display:grid;grid-template-columns:252px minmax(0,1fr)}
+.sidebar{background:var(--nav);color:#eaf0fb;padding:22px 15px;display:flex;flex-direction:column;gap:22px}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 9px 18px;border-bottom:1px solid #293650}
+.brandmark{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,#5c88ff,#3158cb);display:grid;place-items:center;font-weight:800;color:#fff;letter-spacing:-1px}
+.brand strong{font-size:13px;letter-spacing:.11em}.brand small{display:block;color:#91a1bb;font-size:10px;letter-spacing:.12em;margin-top:2px}
+.navlabel{font-size:10px;color:#7f90aa;letter-spacing:.12em;text-transform:uppercase;padding:0 10px;margin-bottom:7px}
+.navitem{width:100%;border:0;background:transparent;color:#b9c5d8;text-align:left;padding:10px 11px;border-radius:9px;display:flex;align-items:center;gap:10px;margin:2px 0}
+.navitem:hover,.navitem.active{background:var(--nav2);color:#fff}.navitem.active{box-shadow:inset 3px 0 #6c91ff}
+.navicon{width:18px;text-align:center;color:#8da5d0}.side-spacer{flex:1}
+.workspace{padding:27px 34px 50px;min-width:0;max-width:1600px;width:100%;margin:auto}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:25px;gap:20px}
+.crumb{color:var(--muted);font-size:12px}.crumb b{color:#34445f;font-weight:600}
+.user{display:flex;align-items:center;gap:10px;color:#5f6d82;font-size:12px}.avatar{width:32px;height:32px;border-radius:50%;background:#e5ebfa;color:#3459b9;display:grid;place-items:center;font-weight:700}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-start;gap:18px;margin-bottom:22px}
+.eyebrow{font-size:10px;font-weight:700;color:var(--blue);letter-spacing:.14em;text-transform:uppercase;margin-bottom:8px}
+h1{font-size:27px;line-height:1.2;letter-spacing:-.7px;margin:0 0 7px} .sub{color:var(--muted);font-size:13px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--line);background:#fff;color:#34445f;padding:9px 13px;border-radius:9px;font-weight:600;font-size:12px;box-shadow:0 1px 2px #17243a08}
+.btn:hover{border-color:#b9c8e8;background:#fbfcff}.btn:disabled{opacity:.42;cursor:not-allowed;box-shadow:none}.btn.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.btn.primary:hover{background:#2e59cd}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;margin-bottom:18px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+.kpi-label{font-size:11px;color:var(--muted);display:flex;justify-content:space-between;gap:8px}.kpi-value{font-size:24px;font-weight:750;letter-spacing:-.6px;margin:7px 0 3px;font-variant-numeric:tabular-nums}.kpi-note{font-size:10px;color:var(--muted)}.positive{color:var(--green)}.warning{color:var(--amber)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 286px;gap:16px;align-items:start}
+.maincol{min-width:0}.card{background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);margin-bottom:15px;overflow:hidden}
+.cardhead{padding:17px 19px 13px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.cardhead h2{font-size:14px;margin:0;letter-spacing:-.15px}.cardbody{padding:0 19px 18px}
+.tag{display:inline-flex;align-items:center;gap:5px;border-radius:30px;padding:5px 8px;font-size:10px;font-weight:700;white-space:nowrap}.tag.blue{background:var(--blue-soft);color:#315bc7}.tag.green{background:var(--green-soft);color:var(--green)}.tag.amber{background:var(--amber-soft);color:var(--amber)}.tag.red{background:var(--red-soft);color:var(--red)}.dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.questionlist{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.qbtn{border:1px solid var(--line);background:#fff;border-radius:10px;padding:11px 10px;text-align:left;min-height:78px;color:#506078}
+.qbtn:hover{border-color:#b6c8f5;background:#fbfcff}.qbtn.active{border-color:#8ba8f5;background:#f2f5ff;color:#254db6;box-shadow:inset 0 0 0 1px #dce5ff}
+.qnum{display:block;font-size:10px;color:#8290a5;margin-bottom:7px}.qtext{font-size:11px;font-weight:650;line-height:1.35}
+.answer-title{font-size:18px;letter-spacing:-.35px;margin:0 0 7px}.answer-copy{font-size:13px;color:#526078;margin:0;max-width:900px}.answer-copy strong{color:#263852}
+.insight{margin-top:14px;padding:13px 14px;border-radius:10px;background:#f6f8fc;border:1px solid #e9eef7;font-size:12px;color:#46556e}
+.insight b{display:block;color:#273852;margin-bottom:4px}
+.mini-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:15px 0}
+.mini{background:#f8faff;border:1px solid #edf1f8;border-radius:10px;padding:12px}.mini span{font-size:10px;color:var(--muted);display:block}.mini strong{font-size:19px;display:block;margin:4px 0;font-variant-numeric:tabular-nums}.mini em{font-size:10px;color:var(--muted);font-style:normal}
+.chart{padding:12px 0 2px}.barrow{display:grid;grid-template-columns:105px 1fr 70px;gap:10px;align-items:center;margin:11px 0;font-size:11px}.barlabel{color:#53627a}.bartrack{height:9px;border-radius:20px;background:#edf1f7;overflow:hidden}.barfill{height:100%;border-radius:20px;background:linear-gradient(90deg,#6e91f3,#3868e8)}.barfill.green{background:linear-gradient(90deg,#63bea1,#16866b)}.barvalue{text-align:right;font-weight:650;font-variant-numeric:tabular-nums}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:11px;white-space:nowrap}th{background:#f7f9fc;color:#77849a;text-align:left;font-weight:650;padding:10px 11px;border-bottom:1px solid var(--line)}td{padding:10px 11px;border-bottom:1px solid #eef1f5;color:#46546a;font-variant-numeric:tabular-nums}tr:last-child td{border-bottom:0}tr.source-row{background:#f1f5ff}tr.source-row td:first-child{box-shadow:inset 3px 0 #5479e8}.source-link{border:0;background:transparent;color:#315bc7;text-decoration:underline;text-underline-offset:2px;padding:0;font-weight:650}
+.rightcol .card{padding-bottom:2px}.source-list{padding:0 15px 15px}.source{padding:11px 0;border-top:1px solid #eef1f5}.source:first-child{border-top:0}.source button{border:0;background:none;padding:0;text-align:left;width:100%;color:#30415c;font-weight:650;font-size:11px}.source p{font-size:10px;color:var(--muted);margin:4px 0 0;line-height:1.4}.source.active button{color:var(--blue)}
+.statusrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px 15px;border-top:1px solid #eef1f5;font-size:10px;color:var(--muted)}
+.recommend{background:linear-gradient(135deg,#f7f9ff,#fff);border:1px solid #e5ebfa;border-radius:11px;padding:13px;margin-top:13px}.recommend h3{font-size:12px;margin:0 0 6px}.recommend p{font-size:11px;color:#586780;margin:0;line-height:1.5}
+.chat{border-top:1px solid var(--line);padding:14px 19px 16px}.chatlabel{font-size:10px;color:var(--muted);margin-bottom:8px}.chatrow{display:flex;gap:8px}.chatrow input{flex:1;min-width:0;border:1px solid #dfe5ef;border-radius:9px;padding:10px 12px;outline:none;font-size:12px}.chatrow input:focus{border-color:#8ba8f5;box-shadow:0 0 0 3px #edf2ff}.chatrow button{border:0;background:var(--blue);color:#fff;border-radius:9px;padding:0 15px;font-size:12px;font-weight:650}
+.reportlist{display:grid;gap:9px}.report{display:flex;justify-content:space-between;align-items:center;padding:12px;border:1px solid var(--line);border-radius:10px}.report strong{font-size:12px}.report small{display:block;color:var(--muted);font-size:10px;margin-top:3px}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed #dce3ee;border-radius:10px}
+.doc{max-width:1000px}.doc h2{font-size:16px;margin:22px 0 8px}.doc p,.doc li{font-size:12px;color:#536078;line-height:1.65}.doc ul{padding-left:20px}.doccode{background:#f7f9fc;border:1px solid var(--line);padding:14px;border-radius:10px}
+.hidden{display:none!important}.toast{position:fixed;right:24px;bottom:24px;background:#17243a;color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);font-size:12px;opacity:0;transform:translateY(8px);transition:.2s;pointer-events:none}.toast.show{opacity:1;transform:translateY(0)}
+.footer{font-size:10px;color:#98a3b4;text-align:right;margin-top:18px}
+@media(max-width:1100px){.app{grid-template-columns:210px 1fr}.workspace{padding:22px}.layout{grid-template-columns:1fr}.rightcol{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rightcol .card{margin:0}.questionlist{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.sidebar{display:none}.workspace{padding:18px 14px}.grid4{grid-template-columns:repeat(2,1fr)}.pagehead{display:block}.actions{margin-top:14px}.questionlist{grid-template-columns:repeat(2,1fr)}.rightcol{display:block}.rightcol .card{margin-bottom:12px}.mini-grid{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:90px 1fr 55px}}
+
+/* Dialogue-first layer: preserves the original dashboard grid and typography. */
+.dialogue-composer{background:#fff;border:1px solid #dfe6f2;border-radius:14px;padding:20px 22px;margin:0 0 15px;box-shadow:0 8px 24px rgba(27,43,72,.045);position:relative;overflow:hidden}
+.dialogue-composer:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#5d86f5,#315bd0)}
+.dialogue-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:15px}
+.dialogue-eyebrow{font-size:9px;letter-spacing:1.15px;font-weight:800;color:#5276d4;margin-bottom:5px}
+.dialogue-head h2{font-size:18px;letter-spacing:-.35px;margin:0;color:var(--ink)}
+.dialogue-head p{font-size:11px;color:var(--muted);margin:5px 0 0}
+.dialogue-status{white-space:nowrap;font-size:10px;color:#62718a;background:#f5f8fc;border:1px solid #e8edf5;border-radius:20px;padding:6px 9px}
+.dialogue-status i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#20a37a;margin:0 5px 1px 0}
+.dialogue-input-wrap{display:flex;align-items:stretch;gap:10px;border:1px solid #dce4f1;border-radius:11px;padding:7px;background:#fbfcfe;transition:.18s}
+.dialogue-input-wrap:focus-within{border-color:#91aaf0;box-shadow:0 0 0 3px #edf2ff;background:#fff}
+.dialogue-input-wrap textarea{flex:1;min-width:0;resize:vertical;min-height:48px;max-height:120px;border:0;outline:0;background:transparent;padding:9px 10px;color:var(--ink);font:inherit;font-size:12px;line-height:1.5}
+.dialogue-input-wrap textarea::placeholder{color:#9aa5b7}
+.dialogue-input-wrap .btn{align-self:flex-end;white-space:nowrap;min-height:38px}
+.dialogue-meta{display:flex;justify-content:space-between;gap:12px;margin:8px 3px 0;font-size:9px;color:#98a3b4}
+.prompt-caption{font-size:9px;font-weight:800;letter-spacing:.8px;color:#8995a8;margin:0 0 8px 2px}
+.query-echo{background:#f5f7fc;border:1px solid #e9edf5;border-radius:10px;padding:10px 12px;margin:0 0 14px}
+.query-echo span{font-size:9px;font-weight:800;letter-spacing:.7px;color:#8794a9}
+.query-echo p{font-size:12px;color:#253653;margin:4px 0 0;font-weight:600}
+.questionlist{margin-bottom:16px}
+@media(max-width:760px){.dialogue-composer{padding:16px;margin-bottom:13px}.dialogue-head{display:block}.dialogue-status{display:inline-block;margin-top:10px}.dialogue-input-wrap{display:block}.dialogue-input-wrap .btn{width:100%;margin-top:7px}.dialogue-meta{font-size:8px}.query-echo p{font-size:11px}}
+
+
+.submission-meta{display:flex;gap:18px;flex-wrap:wrap;font-size:10px;color:#7d899d;margin:-12px 0 18px;padding:9px 12px;background:#fff;border:1px solid var(--line);border-radius:9px}
+.submission-meta b{color:#40516d;font-weight:650}
+.data-pill{display:inline-flex;align-items:center;border-radius:20px;padding:3px 7px;font-size:9px;font-weight:700;background:var(--amber-soft);color:var(--amber);margin-left:5px}
+.source-modal{position:fixed;inset:0;background:rgba(15,27,47,.42);z-index:20;display:grid;place-items:center;padding:20px}
+.source-modal.hidden{display:none!important}.source-dialog{background:#fff;border-radius:15px;box-shadow:0 24px 70px #10203b40;width:min(760px,100%);max-height:85vh;overflow:auto;padding:22px}
+.source-dialog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:12px}.source-dialog h2{font-size:17px;margin:0 0 5px}.source-dialog p{font-size:12px;color:#5e6b80;line-height:1.55}.source-dialog .btn{flex-shrink:0}.source-detail{background:#f7f9fc;border:1px solid var(--line);border-radius:10px;padding:13px;font-size:12px;color:#45536b;line-height:1.6}.filter-note{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#eef3ff;border:1px solid #dce6ff;color:#3156ac;border-radius:9px;padding:9px 12px;font-size:11px;margin:0 0 12px}
+.report-actions{display:flex;gap:7px;align-items:center}.report button{white-space:nowrap}
+@media print{.sidebar,.topbar,.actions,.dialogue-composer,.questionlist,.chat,.toast{display:none!important}.app{display:block}.workspace{padding:0}.hidden{display:none!important}}
+
+
+/* Visual design pass — refined enterprise analytics UI */
+:root{
+ --bg:#f3f6fb;--panel:#ffffff;--ink:#17263f;--muted:#75839a;--line:#e4eaf3;
+ --nav:#111d33;--nav2:#1d2d49;--blue:#315fe5;--blue-soft:#edf2ff;
+ --green:#148568;--green-soft:#e9f7f1;--amber:#a96d16;--amber-soft:#fff5e5;
+ --red:#bf4e58;--red-soft:#fff0f1;--shadow:0 8px 26px rgba(24,43,77,.055);
+}
+body{background:linear-gradient(180deg,#f7f9fd 0,#f2f5fa 100%);color:var(--ink);letter-spacing:-.08px}
+.app{grid-template-columns:258px minmax(0,1fr)}
+.sidebar{padding:25px 16px 18px;background:linear-gradient(180deg,#111d33 0%,#14233d 100%);box-shadow:8px 0 30px rgba(15,29,53,.06)}
+.brand{padding:2px 10px 21px;border-bottom-color:rgba(255,255,255,.09)}
+.brandmark{width:37px;height:37px;border-radius:12px;background:linear-gradient(145deg,#7195ff,#315fe5);box-shadow:0 5px 16px rgba(49,95,229,.32);font-size:17px}
+.brand strong{font-size:13px;letter-spacing:.14em}.brand small{font-size:9px;letter-spacing:.18em}
+.navlabel{font-size:9px;letter-spacing:.15em;color:#8191ac;margin:0 0 8px;padding:0 11px}
+.navitem{padding:11px 12px;border-radius:10px;font-size:12px;color:#b8c5d9;transition:background .18s,color .18s,transform .18s}
+.navitem:hover{background:rgba(255,255,255,.07);transform:translateX(2px)}
+.navitem.active{background:linear-gradient(90deg,rgba(78,116,226,.25),rgba(78,116,226,.11));color:#fff;box-shadow:inset 3px 0 #7da0ff}
+.navicon{font-size:15px;color:#91a9db}
+.workspace{max-width:1680px;padding:28px 38px 54px}
+.topbar{padding:0 0 17px;margin-bottom:24px;border-bottom:1px solid #e8edf5}
+.crumb{font-size:11px;color:#8a96aa}.crumb b{color:#3a4b67}
+.user{font-size:11px;color:#66758c}.avatar{width:34px;height:34px;background:#e8efff;color:#3159c5;font-size:11px;border:1px solid #dce6ff}
+.submission-meta{border:0;background:rgba(255,255,255,.72);box-shadow:0 2px 10px rgba(26,44,77,.025);border-radius:10px;padding:9px 13px;margin:-10px 0 19px;font-size:9px}
+.pagehead{margin-bottom:20px;align-items:center}
+.eyebrow{font-size:9px;letter-spacing:.16em;color:#5576d3;margin-bottom:7px}
+h1{font-size:29px;letter-spacing:-1.05px;color:#17263f;margin-bottom:6px}
+.sub{font-size:12px;color:#7a879b}
+.actions .btn{padding:9px 13px}
+.btn{border:1px solid #e0e6f0;border-radius:9px;background:#fff;color:#40516c;font-size:11px;transition:all .16s ease}
+.btn:hover{border-color:#b9c9ed;background:#f9fbff;transform:translateY(-1px)}
+.btn.primary{background:linear-gradient(135deg,#3b6beb,#2d58d5);border-color:#315fe5;box-shadow:0 4px 11px rgba(49,95,229,.18)}
+.btn.primary:hover{background:linear-gradient(135deg,#315fe5,#244dc1)}
+.dialogue-composer{border:1px solid #dfe7f5;border-radius:17px;padding:22px 24px 18px;margin:0 0 13px;background:radial-gradient(ellipse at 92% 0%,rgba(220,231,255,.52),transparent 38%),linear-gradient(115deg,#fff 0%,#fbfcff 100%);box-shadow:0 12px 32px rgba(28,52,94,.065);overflow:hidden}
+.dialogue-composer:before{width:4px;background:linear-gradient(180deg,#80a2ff,#315fe5)}
+.dialogue-head{margin-bottom:16px;align-items:center}
+.dialogue-eyebrow{font-size:9px;letter-spacing:.15em;color:#5477d5;margin-bottom:7px}
+.dialogue-head h2{font-size:20px;letter-spacing:-.65px;color:#192943}
+.dialogue-head p{font-size:11px;color:#7a879b;margin-top:6px}
+.dialogue-status{font-size:9px;background:#f2f7f5;border-color:#e0eee8;color:#55796d;padding:7px 10px}
+.dialogue-status i{background:#1b9a75;box-shadow:0 0 0 3px rgba(27,154,117,.1)}
+.dialogue-input-wrap{border:1px solid #dce4f1;border-radius:12px;padding:7px;background:#fff;box-shadow:0 2px 7px rgba(28,47,83,.025)}
+.dialogue-input-wrap:focus-within{border-color:#8ba8f5;box-shadow:0 0 0 4px rgba(67,110,225,.09),0 4px 14px rgba(28,47,83,.04)}
+.dialogue-input-wrap textarea{font-size:12px;padding:10px 12px;min-height:50px}
+.dialogue-input-wrap .btn{border-radius:9px;min-height:40px;padding:0 17px}
+.dialogue-meta{margin:9px 3px 0;font-size:9px;color:#98a4b6}
+.prompt-caption{display:flex;align-items:center;gap:9px;font-size:9px;letter-spacing:.13em;color:#7e8ba0;margin:0 0 9px 2px}
+.prompt-caption:after{content:"";height:1px;background:#e5eaf2;flex:1}
+.questionlist{gap:9px;margin-bottom:17px}
+.qbtn{position:relative;min-height:82px;padding:12px 12px 11px;border:1px solid #e3e9f2;border-radius:12px;background:rgba(255,255,255,.92);box-shadow:0 2px 8px rgba(26,44,77,.025);transition:all .18s ease}
+.qbtn:hover{border-color:#b9c9ed;background:#fff;box-shadow:0 7px 18px rgba(33,62,118,.07);transform:translateY(-2px)}
+.qbtn.active{border-color:#8eabf4;background:linear-gradient(145deg,#f5f8ff,#eef3ff);box-shadow:inset 0 0 0 1px #dce6ff,0 5px 14px rgba(49,95,229,.06)}
+.qnum{font-size:9px;letter-spacing:.09em;color:#8a98ad;margin-bottom:8px}
+.qtext{font-size:10px;line-height:1.45;color:#43536d;font-weight:650}
+.grid4{gap:12px;margin-bottom:17px}
+.kpi{border:1px solid #e5eaf2;border-radius:14px;padding:15px 16px;box-shadow:0 4px 14px rgba(26,44,77,.035);transition:transform .18s,box-shadow .18s}
+.kpi:hover{transform:translateY(-2px);box-shadow:0 9px 22px rgba(26,44,77,.065)}
+.kpi-label{font-size:10px;color:#77859a;align-items:center}
+.kpi-value{font-size:26px;letter-spacing:-1px;color:#1c2b45;margin:9px 0 4px}
+.kpi-note{font-size:9px;color:#8a96a9}
+.tag{font-size:9px;padding:5px 8px;letter-spacing:.01em}
+.layout{gap:17px;grid-template-columns:minmax(0,1fr) 292px}
+.card{border:1px solid #e5eaf2;border-radius:15px;box-shadow:0 5px 18px rgba(26,44,77,.04);margin-bottom:16px}
+.cardhead{padding:18px 20px 14px}
+.cardhead h2{font-size:13px;color:#263650;letter-spacing:-.25px}
+.cardbody{padding:0 20px 19px}
+.answer-title{font-size:19px;line-height:1.35;letter-spacing:-.55px;color:#1d2d47;margin-bottom:8px}
+.answer-copy{font-size:12px;line-height:1.65;color:#647188}
+.query-echo{background:#f7f9fd;border:1px solid #e9eef6;border-radius:11px;padding:11px 13px;margin-bottom:15px}
+.query-echo span{font-size:8px;letter-spacing:.12em;color:#8b98ad}
+.query-echo p{font-size:11px;line-height:1.5;color:#354763}
+.mini-grid{gap:10px;margin:16px 0}
+.mini{background:linear-gradient(145deg,#fafcff,#f5f8fd);border:1px solid #e9eef6;border-radius:11px;padding:13px}
+.mini span{font-size:9px;color:#8290a4}.mini strong{font-size:20px;letter-spacing:-.5px;color:#263751}.mini em{font-size:9px}
+.insight{background:#f6f8fc;border:1px solid #e8edf5;border-radius:11px;padding:14px 15px;font-size:11px;line-height:1.6;color:#5a6880}
+.insight b{font-size:11px;color:#2b3d59}
+.chart{padding:13px 0 3px}.barrow{margin:13px 0;grid-template-columns:112px 1fr 72px;font-size:10px}
+.bartrack{height:8px;background:#edf1f7}.barfill{background:linear-gradient(90deg,#8aa8ff,#3c68e5)}
+.tablewrap{border:1px solid #e5eaf2;border-radius:11px;margin-top:13px}
+table{font-size:10px}th{background:#f7f9fc;color:#77869d;font-size:9px;letter-spacing:.015em;padding:11px 12px}td{padding:11px 12px;color:#475872}
+.rightcol .card{padding-bottom:3px}.source-list{padding:0 17px 16px}.source{padding:12px 0;border-top-color:#edf0f5}.source button{font-size:10px;color:#344763}.source p{font-size:9px;line-height:1.5;color:#8793a7}
+.statusrow{font-size:9px;padding:12px 17px;border-top-color:#edf0f5}
+.recommend{background:linear-gradient(145deg,#f7f9ff,#fff);border:1px solid #e4eaf7;border-radius:12px;padding:14px;margin-top:13px}
+.recommend h3{font-size:11px;color:#2d3f5c}.recommend p{font-size:10px;line-height:1.6;color:#69778e}
+.chat{padding:15px 20px 17px;background:#fcfdff;border-top-color:#edf0f5}
+.chatlabel{font-size:9px;letter-spacing:.1em;color:#7e8ca2}
+.chatrow input{border:1px solid #e0e6f0;border-radius:9px;padding:11px 12px;font-size:11px}
+.chatrow input:focus{border-color:#91aaf0;box-shadow:0 0 0 3px #edf2ff;outline:0}
+.chatrow button{border-radius:9px;padding:0 16px;background:#315fe5;font-size:11px}
+.report{border-color:#e5eaf2;border-radius:11px;padding:14px;background:#fff}.report strong{font-size:11px;color:#2c3d58}.report small{font-size:9px;color:#8290a4}
+.empty{background:#fafbfd;border-color:#e2e8f1;border-radius:11px;padding:27px;color:#8a96a9}
+.doc h2{color:#253650}.doc p,.doc li{font-size:11px;color:#647188}
+.doccode{background:#f7f9fc;border-color:#e5eaf2;border-radius:11px}
+.source-dialog{border-radius:17px;box-shadow:0 26px 80px rgba(15,31,57,.25);padding:24px}
+.source-dialog h2{color:#1f304a}.source-detail{background:#f7f9fc;border-color:#e6ebf3;border-radius:11px}
+.footer{color:#a1aabc}
+.toast{border-radius:11px;background:#17263f;box-shadow:0 12px 30px rgba(15,31,57,.2);font-size:11px}
+@media(max-width:1100px){.app{grid-template-columns:220px minmax(0,1fr)}.workspace{padding:23px}.layout{grid-template-columns:1fr}.rightcol{gap:13px}.questionlist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:760px){.app{grid-template-columns:1fr}.workspace{padding:16px 13px 34px}.topbar{margin-bottom:18px}.submission-meta{margin:0 0 15px;gap:8px}.dialogue-composer{padding:17px 16px 15px;border-radius:14px}.dialogue-head h2{font-size:18px}.dialogue-meta{display:block;line-height:1.7}.dialogue-meta span{display:block}.questionlist{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.qbtn{min-height:76px;padding:10px}.qtext{font-size:10px}.grid4{gap:8px}.kpi{padding:12px}.kpi-value{font-size:22px}.layout{display:block}.rightcol{display:block}.rightcol .card{margin-bottom:12px}.mini-grid{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:88px 1fr 52px}.report{display:block}.report-actions{margin-top:10px;flex-wrap:wrap}}
+
+
+/* Compact prompt suggestions under the free-form question field. */
+.prompt-caption{margin:14px 0 8px 2px;font-size:10px;font-weight:750;letter-spacing:.01em;color:#52627b}
+.prompt-caption:after{display:none}
+.prompt-caption:before{content:"";width:5px;height:5px;border-radius:50%;background:#7f9bea;display:inline-block}
+.questionlist{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 17px}
+.qbtn{display:inline-flex;align-items:center;min-height:0;padding:8px 11px;border:1px solid #e3e9f2;border-radius:8px;background:#fff;box-shadow:none;text-align:left;color:#53627a;transition:border-color .16s,background .16s,color .16s}
+.qbtn:hover{transform:none;border-color:#b8c9ef;background:#f8faff;box-shadow:none}
+.qbtn.active{border-color:#a9bdf0;background:#f3f6ff;box-shadow:none;color:#315bc7}
+.qnum{display:none}
+.qtext{font-size:10px;line-height:1.35;font-weight:600;color:inherit}
+@media(max-width:760px){.questionlist{display:flex;gap:6px}.qbtn{padding:8px 10px;min-height:0;width:auto}.qtext{font-size:10px}}
+
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+ <div class="brand"><div class="brandmark">V</div><div><strong>VECTOR</strong><small>INTELLIGENCE</small></div></div>
+ <div><div class="navlabel">Рабочее пространство</div>
+  <button class="navitem active" data-view="analytics"><span class="navicon">◫</span>Аналитика</button>
+  <button class="navitem" data-view="reports"><span class="navicon">▤</span>Мои отчёты <span id="reportCount" style="margin-left:auto;color:#8ea5d1">0</span></button>
+  <button class="navitem" data-view="standard"><span class="navicon">▦</span>Типовые отчёты</button>
+  <button class="navitem" data-view="docs"><span class="navicon">ⓘ</span>Описание решения</button>
+ </div>
+ <div><div class="navlabel">Быстрые сценарии</div>
+  <button class="navitem" data-question="0">Нехватка средств на налоги</button>
+  <button class="navitem" data-question="1">Рост налоговой нагрузки</button>
+  <button class="navitem" data-question="4">Зависимость от контрагентов</button>
+ </div>
+ <div class="side-spacer"></div>
+ <div style="padding:12px;border:1px solid #2c3b55;border-radius:10px;background:#172640"><div style="font-size:10px;color:#92a3bd">ПЕРИОД АНАЛИЗА</div><strong style="display:block;margin-top:5px;font-size:12px">II–III кварталы 2026</strong><span style="font-size:10px;color:#92a3bd">Группа компаний «Вектор»</span></div>
+ <div style="font-size:10px;color:#71829d;padding:0 9px">DEMO ENVIRONMENT · 2026</div>
+</aside>
+<main class="workspace">
+ <div class="topbar"><div class="crumb">Рабочее пространство <span style="padding:0 7px">/</span><b id="crumb">Аналитика</b></div><div class="user"><span>Финансовый директор</span><div class="avatar">ФД</div></div></div>
+ <div class="submission-meta"><span><b>Автор:</b> Степкин Александр Юрьевич</span><span><b>Дата:</b> 08.12.2026</span><span><b>Затраченное время:</b> 6 часов</span></div>
+ <section id="analyticsView">
+  <div class="pagehead"><div><div class="eyebrow">Financial intelligence · группа «Вектор»</div><h1>Аналитика группы</h1><div class="sub">Задайте вопрос — демо покажет аналитический ответ и основания на предоставленных данных.</div></div><div class="actions"><button class="btn" id="resetBtn">↺ Сбросить</button><button class="btn primary" id="saveBtn" disabled>＋ Сохранить отчёт</button></div></div>
+  <div class="grid4">
+   <div class="kpi"><div class="kpi-label">Выручка III кв. <span class="tag amber">Неполные данные</span></div><div class="kpi-value">2 538 <small style="font-size:12px;color:#77849a">млн ₽</small></div><div class="kpi-note">Формально +10,6% к II кварталу</div></div>
+   <div class="kpi"><div class="kpi-label">Налоги к уплате</div><div class="kpi-value">282 <small style="font-size:12px;color:#77849a">млн ₽</small></div><div class="kpi-note">6 компаний · Вектор-Агро: неполный период</div></div>
+   <div class="kpi"><div class="kpi-label">Уплачено в срок</div><div class="kpi-value">233 <small style="font-size:12px;color:#77849a">млн ₽</small></div><div class="kpi-note warning">К уплате минус уплачено в срок</div></div>
+   <div class="kpi"><div class="kpi-label">Пени за III квартал</div><div class="kpi-value">2,7 <small style="font-size:12px;color:#77849a">млн ₽</small></div><div class="kpi-note">Вектор-Торг и Вектор-Строй</div></div>
+  </div>
+
+  <div class="dialogue-composer" aria-label="Диалог с финансовым аналитиком">
+   <div class="dialogue-head"><div><div class="dialogue-eyebrow">ДИАЛОГОВАЯ АНАЛИТИКА · DEMO</div><h2 id="composerTitle">Задайте вопрос о бизнесе</h2><p id="composerDescription">Задайте вопрос своими словами. Подсказки ниже помогут начать работу с демо.</p></div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><button class="btn" id="composerModeBtn" type="button" style="display:none">＋ Новый вопрос</button><span class="dialogue-status"><i></i> Демо-данные загружены</span></div></div>
+   <div class="dialogue-input-wrap"><textarea id="mainQuestionInput" rows="2" aria-label="Введите вопрос финансовому аналитику" placeholder="Например: почему не хватило средств на уплату налогов, хотя выручка выросла?"></textarea><button class="btn primary" id="mainAskBtn" type="button">Отправить вопрос <span>↗</span></button></div>
+   <div class="dialogue-meta"><span id="composerHint">Enter — отправить · Shift + Enter — новая строка</span><span>Анализ по данным за II–III кварталы 2026</span></div>
+  </div>
+  <div class="prompt-caption">Попробуйте спросить</div><div class="prompt-subtitle" style="font-size:10px;color:#8995a8;margin:-3px 0 9px 2px">Примеры вопросов, на которые система может ответить.</div>
+  <div class="questionlist" id="questionList">
+   <button class="qbtn" data-q="0"><span class="qnum">ВОПРОС 01</span><span class="qtext">Почему не хватило средств на уплату налогов?</span></button>
+   <button class="qbtn" data-q="1"><span class="qnum">ВОПРОС 02</span><span class="qtext">Какая компания нарастила налоговую нагрузку?</span></button>
+   <button class="qbtn" data-q="2"><span class="qnum">ВОПРОС 03</span><span class="qtext">Как изменилась выручка группы?</span></button>
+   <button class="qbtn" data-q="3"><span class="qnum">ВОПРОС 04</span><span class="qtext">Сколько пеней заплатила группа и из-за чего?</span></button>
+   <button class="qbtn" data-q="4"><span class="qnum">ВОПРОС 05</span><span class="qtext">Есть ли зависимость от общих контрагентов?</span></button>
+  </div>
+
+
+  <div class="layout">
+   <div class="maincol">
+    <div class="card">
+     <div class="cardhead"><h2 id="answerLabel">Результат анализа</h2><span class="tag blue" id="answerTag">АНАЛИТИЧЕСКИЙ ОТВЕТ</span></div>
+     <div class="query-echo" id="queryEcho"><span>ВАШ ВОПРОС</span><p id="queryEchoText">Выберите пример запроса выше или введите свой вопрос</p></div>
+     <div class="cardbody"><div id="filterState"></div><div id="answerBody"></div></div>
+     <div class="chat"><div class="chatlabel">ДИАЛОГ С АНАЛИТИКОМ</div><div id="chatHint" style="font-size:10px;color:#78869b;margin-top:2px">После ответа вы можете продолжить диалог в том же поле выше — контекст текущего анализа сохранится.</div></div>
+    </div>
+    <div class="card"><div class="cardhead"><h2>Проверка исходных данных</h2><span class="tag green">Прозрачность расчётов</span></div><div class="cardbody"><div id="sourceTable"></div></div></div>
+   </div>
+   <aside class="rightcol">
+    <div class="card"><div class="cardhead"><h2>Источники и качество данных</h2></div><div class="source-list" id="sourceList"></div><div class="statusrow"><span>Период исходных данных</span><b>30.09.2026</b></div></div>
+    <div class="card"><div class="cardhead"><h2>Рекомендация системы</h2><span class="tag blue" id="recommendTag">ОЖИДАЕТ ЗАПРОС</span></div><div class="cardbody"><div class="recommend"><h3 id="recommendTitle">Рекомендации появятся после анализа</h3><p id="recommendText">Система предложит проверки по результатам запроса. Управленческое решение остаётся за финансовым директором.</p></div></div></div>
+   </aside>
+  </div>
+ </section>
+ <section id="reportsView" class="hidden">
+  <div class="pagehead"><div><div class="eyebrow">Ваше рабочее пространство</div><h1>Мои отчёты</h1><div class="sub">Сохранённые аналитические ответы группы «Вектор».</div></div><button class="btn" id="backAnalytics">← К аналитике</button></div>
+  <div class="card"><div class="cardhead"><h2>Сохранённые отчёты</h2><span class="tag blue" id="reportTotal">0 отчётов</span></div><div class="cardbody"><div id="reportsList" class="reportlist"><div class="empty">Пока нет сохранённых отчётов. Сохраните любой аналитический ответ.</div></div></div></div>
+ </section>
+ <section id="standardView" class="hidden">
+  <div class="pagehead"><div><div class="eyebrow">Регламентированная отчётность</div><h1>Типовые отчёты</h1><div class="sub">Новые аналитические отчёты дополняют привычную отчётность, а не заменяют её.</div></div><button class="btn" id="backAnalytics2">← К аналитике</button></div>
+  <div class="card"><div class="cardbody" style="padding-top:18px"><div class="reportlist"><div class="report"><div><strong>Отчёт о выручке по компаниям</strong><small>Регламентный · II–III кварталы 2026</small></div><span class="tag green">Доступен</span></div><div class="report"><div><strong>Налоговые обязательства</strong><small>Регламентный · III квартал 2026</small></div><span class="tag green">Доступен</span></div><div class="report"><div><strong>Дебиторская задолженность</strong><small>Регламентный · на 30.09.2026</small></div><span class="tag amber">Требует обновления</span></div></div></div></div>
+ </section>
+ <section id="docsView" class="hidden">
+  <div class="pagehead"><div><div class="eyebrow">Материалы к тестовому заданию</div><h1>Описание решения</h1><div class="sub">Краткая спецификация для разработки и проверки.</div></div><button class="btn" id="backAnalytics3">← К аналитике</button></div>
+  <div class="card"><div class="cardbody doc" style="padding-top:10px">
+   <h2>1. Структура и навигация</h2>
+   <ul>
+    <li><b>Аналитика:</b> единое поле естественного языка, пять быстрых примеров и общий макет ответа: вывод, показатели, визуализация, детализация, источники и рекомендации. После первого ответа то же поле используется для уточнений с сохранением контекста.</li>
+    <li><b>Мои отчёты:</b> сохранённые запросы и результаты с возможностью повторного открытия, обновления и передачи коллегам.</li>
+    <li><b>Типовые отчёты:</b> существующая регламентная отчётность, которая сохраняется и дополняется новыми аналитическими отчётами.</li>
+   </ul>
+   <h2>2. Обработка запросов и расчёты</h2>
+   <ul>
+    <li>Система определяет намерение запроса, выбирает сценарий и набор показателей. В прототипе реализована маршрутизация по пяти демонстрационным сценариям; полноценная обработка произвольных формулировок требует отдельного NLP- и аналитического слоя.</li>
+    <li>Ответ формируется по единому шаблону: краткий вывод → ключевые показатели → визуализация и таблица → источники и расчёты → рекомендуемые проверки.</li>
+    <li>Уточнение применяется к текущему контексту. Фильтр или дополнительное условие должны синхронно обновлять вывод, показатели, визуализацию и таблицу. Пользователь может сбросить уточнение и вернуться к данным всей группы.</li>
+    <li>Налоговая нагрузка в прототипе — расчётный индикатор «налоги / выручка», а не полная методика налоговой нагрузки. Для Вектор-Пром отдельно показываются исходные 112 млн ₽ и нормализованные 74 млн ₽ без разового платежа 38 млн ₽.</li>
+    <li>По вопросу о нехватке средств показываются 282 млн ₽ к уплате, 233 млн ₽ уплачено в срок и разница 49 млн ₽. Рост дебиторской задолженности рассматривается как возможный фактор давления на ликвидность, но не как доказанная причина.</li>
+    <li>Выручка группы: 2 295 млн ₽ во II кв. и 2 538 млн ₽ в III кв. (+243 млн ₽; +10,6%). Сравнение предварительное: по Вектор-Агро доступны только июль–август.</li>
+    <li>Пени составляют 2,7 млн ₽; причины начисления в исходных данных отсутствуют и не должны домысливаться. ООО «Меридиан» связано с Вектор-Торг и Вектор-Строй, но доля его выручки в Вектор-Строй неизвестна.</li>
+   </ul>
+   <h2>3. Источники и качество данных</h2>
+   <ul>
+    <li>Каждый вывод должен иметь проверяемую связь с источником, исходными значениями и формулой расчёта. Источник открывается в детализации; строки, на которых основан вывод, визуально выделяются.</li>
+    <li>Неполный период Вектор-Агро исключается из сопоставимых рейтингов и помечается. Данные Вектор-Логистик сопровождаются датой последнего обновления.</li>
+    <li>Если сведений недостаточно, система сообщает об ограничении и не подменяет пропуски нулями. Гипотезы маркируются как возможные факторы; неоднозначные события требуют проверки первичных документов.</li>
+    <li>Запрос сравнения с отсутствующим периодом (например, прошлым годом) возвращает состояние «недостаточно данных» без выдуманных значений.</li>
+   </ul>
+   <h2>4. Сохранение и критерии готовности</h2>
+   <ul>
+    <li>Сохранённый отчёт фиксирует исходный запрос, сценарий, уточнения и фильтры, дату формирования и снимок результата. Его можно открыть, обновить по актуальным данным и передать коллеге.</li>
+    <li>Расчёты и округления сверяются с исходным набором; фильтры обновляют все связанные компоненты, а не только таблицу.</li>
+    <li>Предусмотрены состояния ожидания запроса, готового ответа, уточнения, неполных/устаревших данных, неподдерживаемого запроса и ошибки получения данных.</li>
+    <li>HTML-прототип открывается локально без сети и внешних зависимостей.</li>
+   </ul>
+   <h2>Пожелание финансового директора</h2>
+   <p>Система предлагает следующие шаги, показывает основания и необходимые проверки, но не выполняет финансовые или операционные действия автоматически. Ограничение отгрузок «Меридиану» пока не обосновано: неизвестны просроченная часть задолженности, доля контрагента в выручке Вектор-Строй и последствия ограничения для бизнеса. Рекомендация — проверить просрочку и концентрацию поступлений, после чего решение принимает финансовый директор.</p>
+   <h2>Отклонённые варианты</h2>
+   <ul>
+    <li><b>Классический BI-дашборд с фиксированными виджетами.</b> Требует от руководителя самостоятельно искать нужные показатели и интерпретировать их. Не решает исходную задачу быстрого получения ответа на конкретный управленческий вопрос.</li>
+    <li><b>Чат с текстовыми ответами без структурированной аналитики.</b> Упрощает диалог, но не даёт достаточно оснований для проверки выводов: финансовому директору нужны показатели, детализация, формулы и ссылки на исходные данные.</li>
+    <li><b>Автоматическое исполнение рекомендаций, например блокировка отгрузок.</b> Может привести к операционным и финансовым последствиям без полной оценки риска. При неполных данных система должна предлагать проверки и варианты действий, оставляя решение за ответственным руководителем.</li>
+   </ul>
+  </div></div>
+ </section>
+ <div class="footer">Демонстрационный прототип · Условные данные тестового задания · 2026</div>
+</main>
+</div>
+<div class="source-modal hidden" id="sourceModal" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle"><div class="source-dialog"><div class="source-dialog-head"><div><h2 id="sourceModalTitle">Источник данных</h2><p id="sourceModalIntro"></p></div><button class="btn" id="closeSourceModal">Закрыть ✕</button></div><div class="source-detail" id="sourceModalBody"></div></div></div>
+<div class="source-modal hidden" id="shareModal" role="dialog" aria-modal="true" aria-labelledby="shareModalTitle"><div class="source-dialog"><div class="source-dialog-head"><div><h2 id="shareModalTitle">Передать отчёт</h2><p>Сводка для коллеги. Скопируйте текст и отправьте удобным способом.</p></div><button class="btn" id="closeShareModal">Закрыть ✕</button></div><textarea id="shareText" rows="9" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:12px;font:12px/1.5 inherit;color:var(--ink)"></textarea><div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn primary" id="copyShare">Скопировать сводку</button></div></div></div>
+<div class="toast" id="toast"></div>
+<script>
+const companies=[
+ {name:'Вектор-Пром',rev2:820,rev3:860,receipts:845,ar2:140,ar3:155,tax2:70,tax3:112,paid:112,penalty:0,logisticsStale:false},
+ {name:'Вектор-Торг',rev2:610,rev3:825,receipts:590,ar2:95,ar3:330,tax2:60,tax3:74,paid:41,penalty:1.9},
+ {name:'Вектор-Логистик',rev2:230,rev3:245,receipts:238,ar2:40,ar3:47,tax2:25,tax3:27,paid:27,penalty:0,logisticsStale:true},
+ {name:'Вектор-Сервис',rev2:85,rev3:88,receipts:86,ar2:12,ar3:14,tax2:8,tax3:9,paid:9,penalty:0},
+ {name:'Вектор-Строй',rev2:390,rev3:405,receipts:330,ar2:120,ar3:195,tax2:42,tax3:46,paid:30,penalty:.8},
+ {name:'Вектор-Агро',rev2:160,rev3:115,receipts:110,ar2:30,ar3:35,tax2:21,tax3:14,paid:14,penalty:0,partial:true}
+];
+const qs=[
+ {title:'Почему не хватило средств на уплату налогов, хотя выручка выросла?',tag:'ЛИКВИДНОСТЬ',sources:['s1','s2','s3','s5','s9'],focus:['Вектор-Торг','Вектор-Строй','Вектор-Пром'],html:()=>answerLiquidity()},
+ {title:'Какая компания группы больше всех нарастила налоговую нагрузку?',tag:'НАЛОГОВАЯ НАГРУЗКА',sources:['s1','s4','s5','s8'],focus:companies.map(c=>c.name),html:()=>answerTaxLoad()},
+ {title:'Сравни выручку группы за II и III кварталы.',tag:'ДИНАМИКА ВЫРУЧКИ',sources:['s1','s5'],focus:companies.map(c=>c.name),html:()=>answerRevenue()},
+ {title:'Сколько пеней заплатила группа в III квартале и из-за чего?',tag:'ПЕНИ И ПРОСРОЧКИ',sources:['s1','s6'],focus:['Вектор-Торг','Вектор-Строй'],html:()=>answerPenalties()},
+ {title:'Есть ли контрагенты, от которых зависят сразу несколько компаний?',tag:'КОНЦЕНТРАЦИЯ РИСКА',sources:['s1','s2','s3','s7'],focus:['Вектор-Торг','Вектор-Строй'],html:()=>answerCounterparty()}
+];
+const $=s=>document.querySelector(s);let active=0,filter='all',saved=[],currentQuestion='',lastRefinement='',hasQuestion=false,composerMode='refine';
+const sourceInfo={
+ s1:{title:'Исходная таблица показателей',intro:'Исходные значения из таблицы задания. Денежные показатели — млн ₽.',body:()=>`<div class="tablewrap"><table><thead><tr><th>Компания</th><th>Выручка II</th><th>Выручка III*</th><th>Поступления III*</th><th>ДЗ II</th><th>ДЗ III*</th><th>Налоги II</th><th>Налоги III*</th><th>Уплачено</th><th>Пени</th></tr></thead><tbody>${companies.map(c=>`<tr><td>${c.name}</td><td>${c.rev2}</td><td>${c.rev3}</td><td>${c.receipts}</td><td>${c.ar2}</td><td>${c.ar3}</td><td>${c.tax2}</td><td>${c.tax3}</td><td>${c.paid}</td><td>${money(c.penalty)}</td></tr>`).join('')}</tbody></table></div><p>* По Вектор-Агро данные III квартала приведены только за июль–август.</p>`},
+ s2:{title:'Дополнительные сведения · Вектор-Торг',intro:'Данные о концентрации дебиторской задолженности и условиях оплаты.',body:()=>`На 30.09.2026 дебиторская задолженность Вектор-Торг — 330 млн ₽. 65% приходится на ООО «Меридиан»: 330 × 0,65 = <b>214,5 млн ₽</b>. С июля 2026 года отсрочка платежа для контрагента увеличена с 30 до 90 дней. Эти сведения показывают концентрацию и изменение условий, но не подтверждают, что весь долг просрочен.`},
+ s3:{title:'Дополнительные сведения · Вектор-Строй',intro:'Информация о ключевом заказчике компании.',body:()=>`Основной заказчик Вектор-Строй — ООО «Меридиан». В исходных данных нет суммы выручки от этого заказчика и его доли в выручке компании. Поэтому можно установить общий контрагентский риск, но нельзя количественно оценить зависимость Вектор-Строй.`},
+ s4:{title:'Дополнительные сведения · Вектор-Пром',intro:'Разовый платёж, включённый в налоги III квартала.',body:()=>`В августе 2026 года Вектор-Пром единовременно погасил налоговую отсрочку, предоставленную в 2025 году: <b>38 млн ₽</b>. Платёж был запланирован заранее и включён в сумму налогов III квартала (112 млн ₽). Для аналитического сравнения регулярная часть: 112 − 38 = <b>74 млн ₽</b>.`},
+ s5:{title:'Качество данных · Вектор-Агро и Вектор-Логистик',intro:'Ограничения полноты и актуальности данных.',body:()=>`<b>Вектор-Агро:</b> данные за сентябрь не поступили; показатели III квартала (выручка 115 млн ₽, поступления 110 млн ₽, ДЗ 35 млн ₽, налоги 14 млн ₽) относятся только к июлю–августу.<br><br><b>Вектор-Логистик:</b> данные последний раз обновлялись 12 дней назад. Их следует считать потенциально устаревшими до обновления источника.`},
+ s6:{title:'Пени за III квартал',intro:'Суммы пеней по исходной таблице.',body:()=>`Вектор-Торг — <b>1,9 млн ₽</b>; Вектор-Строй — <b>0,8 млн ₽</b>. Итого: 1,9 + 0,8 = <b>2,7 млн ₽</b>. Причины начисления пеней в исходных данных не указаны.`},
+ s7:{title:'Общий контрагент · ООО «Меридиан»',intro:'Сопоставление дополнительных сведений по двум компаниям.',body:()=>`ООО «Меридиан» — покупатель Вектор-Торг и основной заказчик Вектор-Строй. По Вектор-Торг на него приходится 65% дебиторской задолженности (около 214,5 млн ₽). Доля «Меридиана» в выручке Вектор-Строй не указана.`},
+ s8:{title:'Расчёт налоговой нагрузки',intro:'Формула: налоги к уплате / выручка × 100%. Для Вектор-Пром показан нормализованный вариант без разового платежа.',body:()=>`<div class="tablewrap"><table><thead><tr><th>Компания</th><th>II кв.</th><th>III кв. исходная</th><th>III кв. нормализованная</th><th>Изменение</th></tr></thead><tbody>${companies.map(c=>{const t=taxLoad(c);return `<tr><td>${c.name}${c.partial?' · неполный период':''}</td><td>${pct(t.q2)}</td><td>${pct(t.raw3)}</td><td>${pct(t.q3)}</td><td>${c.partial?'не сравнивается':pp(t.delta)}</td></tr>`}).join('')}</tbody></table></div><p>Нормализация Вектор-Пром: (112 − 38) / 860 × 100% = 8,60%. Для остальных компаний используются исходные налоги III квартала. Вектор-Агро не включается в рейтинг из-за неполного периода.</p>`},
+ s9:{title:'Расчёт разницы по налогам',intro:'Налоги к уплате минус сумма, уплаченная в срок.',body:()=>`<div class="tablewrap"><table><thead><tr><th>Компания</th><th>К уплате</th><th>Уплачено в срок</th><th>Разница</th></tr></thead><tbody>${companies.map(c=>`<tr><td>${c.name}${c.partial?' · неполный период':''}</td><td>${money(c.tax3)}</td><td>${money(c.paid)}</td><td>${money(c.tax3-c.paid)}</td></tr>`).join('')}<tr><th>Итого</th><th>282</th><th>233</th><th>49</th></tr></tbody></table></div><p>Разница 49 млн ₽ состоит из 33 млн ₽ по Вектор-Торг и 16 млн ₽ по Вектор-Строй. Вектор-Агро: показатели III квартала приведены только за июль–август.</p>`}
+};
+function money(n,d=1){return Number(n).toLocaleString('ru-RU',{minimumFractionDigits:0,maximumFractionDigits:d})}
+function pct(n){return n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+'%'}
+function pp(n){return (n>0?'+':'')+n.toLocaleString('ru-RU',{minimumFractionDigits:2,maximumFractionDigits:2})+' п.п.'}
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(window.__toastTimer);window.__toastTimer=setTimeout(()=>el.classList.remove('show'),2500)}
+function selectedCompanies(){return filter==='trade'?companies.filter(c=>c.name==='Вектор-Торг'):companies}
+function taxLoad(c,normalized=true){const tax3=normalized&&c.name==='Вектор-Пром'?c.tax3-38:c.tax3;return {q2:c.tax2/c.rev2*100,q3:tax3/c.rev3*100,raw3:c.tax3/c.rev3*100,delta:c.partial?null:tax3/c.rev3*100-c.tax2/c.rev2*100,tax3}}
+function statCard(label,value,note,cls=''){return `<div class="mini"><span>${label}</span><strong class="${cls}">${value}</strong><em>${note}</em></div>`}
+function answerLiquidity(){if(filter==='trade'){const c=companies[1];return `<h2 class="answer-title">У Вектор-Торг разница между налогами к уплате и уплаченными в срок — 33 млн ₽</h2><p class="answer-copy">При налогах к уплате 74 млн ₽ в срок уплачен 41 млн ₽. Дебиторская задолженность выросла с 95 до 330 млн ₽ (+235 млн ₽), а поступления (590 млн ₽) ниже выручки (825 млн ₽). Это указывает на возможное давление на ликвидность, но не доказывает единственную причину разницы.</p><div class="mini-grid">${statCard('Налоги к уплате','74 млн ₽','Вектор-Торг')}${statCard('Уплачено в срок','41 млн ₽','Вектор-Торг')}${statCard('Разница','33 млн ₽','Не равно автоматически долгу')}</div><div class="insight"><b>Фактор для проверки</b>На ООО «Меридиан» приходится 65% ДЗ Вектор-Торг (≈214,5 млн ₽); отсрочка увеличена с 30 до 90 дней. Нет данных о фактической просрочке и прочих денежных потоках.</div>`}
+ return `<h2 class="answer-title">Разница между налогами к уплате и уплаченными в срок — 49 млн ₽</h2><p class="answer-copy">Выручка по представленным данным выросла с <b>2 295 до 2 538 млн ₽</b> (+243 млн ₽; +10,6%), однако показатель III квартала предварительный: по Вектор-Агро есть только июль–август. Налоги к уплате составили <b>282 млн ₽</b>, в срок уплачено <b>233 млн ₽</b>; разница 49 млн ₽ приходится на Вектор-Торг (33 млн ₽) и Вектор-Строй (16 млн ₽). Рост дебиторской задолженности и увеличение отсрочки для «Меридиана» — возможные факторы, но исходные данные не доказывают, что именно они вызвали всю разницу.</p><div class="mini-grid">${statCard('Налоги к уплате','282 млн ₽','III квартал')}${statCard('Уплачено в срок','233 млн ₽','III квартал')}${statCard('Разница','49 млн ₽','Торг 33 · Строй 16','warning')}</div><div class="chart"><div class="barrow"><span class="barlabel">Вектор-Торг</span><div class="bartrack"><div class="barfill" style="width:100%"></div></div><b class="barvalue">+235 млн ₽ ДЗ</b></div><div class="barrow"><span class="barlabel">Вектор-Строй</span><div class="bartrack"><div class="barfill" style="width:32%"></div></div><b class="barvalue">+75 млн ₽ ДЗ</b></div><div class="barrow"><span class="barlabel">Вектор-Пром</span><div class="bartrack"><div class="barfill" style="width:6%"></div></div><b class="barvalue">+15 млн ₽ ДЗ</b></div></div><div class="insight"><b>Дополнительный фактор и ограничение</b>У Вектор-Торг отсрочка ООО «Меридиан» увеличена с 30 до 90 дней; на контрагента приходится 65% ДЗ (≈214,5 млн ₽). Данных о фактических сроках погашения и других расходах нет. В суммах группы учтены неполные данные Вектор-Агро за июль–август.</div>`}
+function answerTaxLoad(){const list=selectedCompanies().filter(c=>!c.partial).map(c=>({c,...taxLoad(c)})).sort((a,b)=>b.delta-a.delta);const winner=list[0];if(filter==='trade')return `<h2 class="answer-title">У Вектор-Торг расчётная налоговая нагрузка снизилась на 0,87 п.п.</h2><p class="answer-copy">Отношение налогов к выручке: ${pct(winner.q2)} во II квартале и ${pct(winner.q3)} в III квартале. В рамках выбранной торговой компании роста показателя нет.</p><div class="mini-grid">${statCard('Налоговая нагрузка · II кв.',pct(winner.q2),'60 / 610 млн ₽')}${statCard('Налоговая нагрузка · III кв.',pct(winner.q3),'74 / 825 млн ₽')}${statCard('Изменение',pp(winner.delta),'Снижение','positive')}</div>`;
+ return `<h2 class="answer-title">Больше всех нагрузка выросла у Вектор-Сервис: +0,82 п.п.</h2><p class="answer-copy">Для сопоставления использован расчётный индикатор: налоги к уплате / выручка. Это доступная в наборе метрика, а не полная методика налоговой нагрузки. У Вектор-Пром разовый заранее запланированный платёж 38 млн ₽ показан отдельно и исключён только из нормализованного сравнения. Вектор-Агро не включён в рейтинг: за III квартал есть только два месяца.</p><div class="mini-grid">${statCard('Вектор-Сервис · II кв.',pct(9.4117647),'8 / 85 млн ₽')}${statCard('Вектор-Сервис · III кв.',pct(10.2272727),'9 / 88 млн ₽')}${statCard('Изменение','+0,82 п.п.','Максимальный рост','positive')}</div><div class="insight"><b>Как учтены ограничения</b>Вектор-Пром: исходный показатель — 112 млн ₽ (13,02% выручки), нормализованный — 74 млн ₽ (8,60%) после исключения разового погашения 38 млн ₽. Вектор-Агро отображается справочно, но не участвует в рейтинге из-за неполного квартала. Данные Вектор-Логистик обновлялись 12 дней назад — сравнение по нему предварительное.</div>`}
+function answerRevenue(){const rows=selectedCompanies(),a=rows.reduce((s,c)=>s+c.rev2,0),b=rows.reduce((s,c)=>s+c.rev3,0),delta=b-a,rate=delta/a*100;const partial=filter==='all';return `<h2 class="answer-title">${filter==='trade'?'Выручка Вектор-Торг выросла на 215 млн ₽ (+35,2%)':`Выручка по представленным данным выросла на ${money(delta)} млн ₽ (+${money(rate,1)}%)`}</h2><p class="answer-copy">${filter==='trade'?'Вектор-Торг: 610 млн ₽ во II квартале и 825 млн ₽ в III квартале.':'Сумма по представленным строкам: 2 295 млн ₽ во II квартале и 2 538 млн ₽ в III квартале.'} ${partial?'Сравнение предварительное: по Вектор-Агро III квартал включает только июль и август.':''}</p><div class="mini-grid">${statCard('II квартал',money(a)+' млн ₽','Исходная сумма')}${statCard('III квартал*',money(b)+' млн ₽',filter==='trade'?'Вектор-Торг':'По представленным данным')}${statCard('Изменение',(delta>=0?'+':'')+money(delta)+' млн ₽',(delta>=0?'+':'')+money(rate,1)+'%','positive')}</div><div class="chart"><div class="barrow"><span class="barlabel">II квартал</span><div class="bartrack"><div class="barfill" style="width:${a/b*100}%"></div></div><b class="barvalue">${money(a)}</b></div><div class="barrow"><span class="barlabel">III квартал*</span><div class="bartrack"><div class="barfill green" style="width:100%"></div></div><b class="barvalue">${money(b)}</b></div></div>${partial?'<div class="insight"><b>Ограничение сравнения</b>По Вектор-Агро отсутствуют данные за сентябрь. Значение 115 млн ₽ — только июль–август; оно не является полным кварталом и не экстраполируется.</div>':''}`}
+function answerPenalties(){const rows=selectedCompanies(),total=rows.reduce((s,c)=>s+c.penalty,0);if(filter==='trade')return `<h2 class="answer-title">Пени Вектор-Торг — 1,9 млн ₽</h2><p class="answer-copy">В исходной таблице указана сумма пеней, но не документальная причина начисления. Для её установления нужны даты обязательств и фактических платежей.</p><div class="mini-grid">${statCard('Пени','1,9 млн ₽','Вектор-Торг')}${statCard('Доля от суммы группы','70,4%','1,9 из 2,7 млн ₽')}${statCard('Причина','Не указана','Нужна проверка')}</div>`;return `<h2 class="answer-title">Группа заплатила 2,7 млн ₽ пеней</h2><p class="answer-copy">Вектор-Торг — 1,9 млн ₽, Вектор-Строй — 0,8 млн ₽. Исходные данные не содержат причин начисления, поэтому связывать пени с дебиторской задолженностью нельзя.</p><div class="mini-grid">${statCard('Вектор-Торг','1,9 млн ₽','70,4% суммы')}${statCard('Вектор-Строй','0,8 млн ₽','29,6% суммы')}${statCard('Итого',money(total)+' млн ₽','III квартал')}</div><div class="insight"><b>Что проверить</b>Сопоставить сроки уплаты, даты фактических платежей и документы о начислении пеней.</div>`}
+function answerCounterparty(){if(filter==='trade')return `<h2 class="answer-title">В выборке осталась одна компания — межкорпоративную зависимость проверить нельзя</h2><p class="answer-copy">Вектор-Торг связан с ООО «Меридиан»: 65% дебиторской задолженности (около 214,5 млн ₽). Чтобы подтвердить зависимость сразу нескольких компаний, нужно вернуть Вектор-Строй в выборку.</p>`;return `<h2 class="answer-title">Да — ООО «Меридиан» связано как минимум с двумя компаниями</h2><p class="answer-copy">Для Вектор-Торг это покупатель, на которого приходится 65% дебиторской задолженности (≈214,5 млн ₽ из 330 млн ₽). Для Вектор-Строй «Меридиан» — основной заказчик. Доля контрагента в выручке Вектор-Строй не указана.</p><div class="mini-grid">${statCard('ДЗ Вектор-Торг','330 млн ₽','На 30.09.2026')}${statCard('Доля «Меридиана»','65%','≈214,5 млн ₽')}${statCard('Отсрочка','90 дней','Было 30 дней')}</div><div class="insight"><b>Вывод</b>Концентрация контрагента создаёт потенциальный общий риск для поступлений двух компаний. Для оценки масштаба зависимости Вектор-Строй нужны доля выручки и сумма заказов «Меридиана».</div>`}
+function renderRecommendation(){const data=[['Проверьте движение денежных средств','Сопоставьте поступления, график налоговых платежей, фактические сроки оплаты и динамику ДЗ. Данных недостаточно, чтобы утверждать единственную причину разницы.'],['Проверьте состав налоговых платежей','Сопоставьте нормализованные показатели и отдельно проверьте разовые платежи. Обновите данные Вектор-Логистик перед управленческими выводами.'],['Запросите данные за сентябрь','Получите недостающие данные Вектор-Агро, прежде чем считать сравнение III квартала окончательным.'],['Проверьте документы по пеням','Сверьте даты возникновения обязательств, фактические даты платежей и документы о начислении. Причины пеней пока не установлены.'],['Оцените концентрацию на «Меридиане»','Проверьте просроченную часть ДЗ Вектор-Торг и долю заказчика в выручке Вектор-Строй. Данных недостаточно для автоматического ограничения отгрузок.']];const item=hasQuestion?data[active]:['Рекомендации появятся после анализа','Система предложит проверки по результатам запроса. Управленческое решение остаётся за финансовым директором.'];$('#recommendTitle').textContent=item[0];$('#recommendText').textContent=item[1];$('#recommendTag').className=hasQuestion?'tag amber':'tag blue';$('#recommendTag').textContent=hasQuestion?'На проверку':'Ожидает запрос'}
+function syncComposer(){const title=$('#composerTitle'),desc=$('#composerDescription'),input=$('#mainQuestionInput'),button=$('#mainAskBtn'),hint=$('#composerHint'),modeBtn=$('#composerModeBtn');if(hasQuestion&&composerMode==='refine'){title.textContent='Уточните результат анализа';desc.textContent='Продолжите текущий анализ: задайте уточняющий вопрос или запросите детализацию.';input.placeholder='Например: покажи только торговые компании или раскрой расчёт';button.innerHTML='Уточнить <span>↗</span>';hint.textContent='Enter — отправить уточнение · Shift + Enter — новая строка';modeBtn.style.display='inline-flex';modeBtn.textContent='＋ Новый вопрос';}else{title.textContent='Задайте вопрос о бизнесе';desc.textContent=hasQuestion?'Начните отдельный запрос. Предыдущий анализ останется в истории, но не будет влиять на новый вопрос.':'Задайте вопрос своими словами. Подсказки ниже помогут начать работу с демо.';input.placeholder='Например: сравни выручку группы за II и III кварталы';button.innerHTML='Отправить вопрос <span>↗</span>';hint.textContent='Enter — отправить · Shift + Enter — новая строка';modeBtn.style.display=hasQuestion?'inline-flex':'none';modeBtn.textContent='↶ Вернуться к уточнению';}}
+function renderQuestion(){hasQuestion=true;renderRecommendation();const q=qs[active];$('#saveBtn').disabled=false;$('#answerBody').innerHTML=q.html();$('#answerLabel').textContent='Результат анализа';$('#answerTag').textContent=q.tag;$('#queryEchoText').textContent=currentQuestion||q.title;$('#mainQuestionInput').value='';syncComposer();document.querySelectorAll('.qbtn').forEach((b,i)=>b.classList.toggle('active',i===active));$('#filterState').innerHTML=filter==='trade'?'<div class="filter-note"><span>Применён фильтр: Вектор-Торг (торговая компания)</span><button class="btn" id="clearFilter">Сбросить фильтр</button></div>':'';renderSources();renderTable();$('#chatHint').textContent='Можно продолжить анализ в едином поле выше. Например: «Только торговые компании», «Покажи детализацию» или «Сравни с прошлым годом»';}
+function renderSources(){const names={s1:'Исходная таблица показателей',s2:'Дополнительные сведения · Вектор-Торг',s3:'Дополнительные сведения · Вектор-Строй',s4:'Дополнительные сведения · Вектор-Пром',s5:'Качество данных · Агро и Логистик',s6:'Таблица пеней',s7:'Общий контрагент · ООО «Меридиан»',s8:'Расчёт налоговой нагрузки',s9:'Расчёт разницы по налогам'};const ids=hasQuestion?qs[active].sources:['s1','s5'];$('#sourceList').innerHTML=ids.map(id=>`<div class="source"><button data-source="${id}">↗ ${names[id]}</button><p>${sourceInfo[id].intro}</p></div>`).join('')}
+function renderTable(){const rows=selectedCompanies();let cols;if(!hasQuestion)cols=['name','rev2','rev3','receipts','ar2','ar3','tax2','tax3','paid','penalty'];else if(active===1)cols=['name','tax2','tax3','tax3norm','load2','load3raw','load3','delta'];else if(active===2)cols=['name','rev2','rev3'];else if(active===3)cols=['name','penalty'];else if(active===4)cols=['name','ar3'];else cols=['name','rev3','receipts','ar2','ar3','tax3','paid'];const labels={name:'Компания',rev2:'Выручка II кв.',rev3:'Выручка III кв.*',receipts:'Поступления III кв.*',ar2:'ДЗ на 30.06',ar3:'ДЗ на 30.09*',tax2:'Налоги II кв.',tax3:'Налоги III кв.',tax3norm:'Налоги III кв. без разового платежа',paid:'Уплачено в срок',penalty:'Пени III кв.',load2:'Нагрузка II кв.',load3raw:'Нагрузка III кв. исходная',load3:'Нагрузка III кв. нормализованная',delta:'Изменение к II кв.'};let html='<div class="tablewrap"><table><thead><tr>'+cols.map(c=>`<th>${labels[c]}</th>`).join('')+'</tr></thead><tbody>'+rows.map(c=>{const focus=hasQuestion&&qs[active].focus.includes(c.name);return `<tr class="${focus?'source-row':''}">${cols.map(k=>{let v=k==='name'?c.name:k==='tax3norm'?(c.name==='Вектор-Пром'?74:c.tax3):k==='load2'?pct(c.tax2/c.rev2*100):k==='load3raw'?pct(taxLoad(c,false).raw3):k==='load3'?pct(taxLoad(c).q3):k==='delta'?(c.partial?'не сравнивается':pp(taxLoad(c).delta)):money(c[k]);if(k==='name'&&c.partial)v+=' <span class="data-pill">2 из 3 мес.</span>';if(k==='name'&&c.logisticsStale)v+=' <span class="data-pill">обновлено 12 дней назад</span>';return `<td>${v}</td>`}).join('')}</tr>`}).join('')+'</tbody></table></div><div style="font-size:10px;color:#8a96a9;margin-top:7px">* По Вектор-Агро показатели III квартала — только за июль–август. Вектор-Логистик: данные обновлялись 12 дней назад.</div>';$('#sourceTable').innerHTML=html;}
+function switchView(v){['analytics','reports','standard','docs'].forEach(x=>$('#'+x+'View').classList.toggle('hidden',x!==v));$('#crumb').textContent=({analytics:'Аналитика',reports:'Мои отчёты',standard:'Типовые отчёты',docs:'Описание решения'})[v];document.querySelectorAll('.navitem[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===v));if(v==='reports')renderReports()}
+function persist(){try{localStorage.setItem('vector-intelligence-reports',JSON.stringify(saved))}catch(e){}}
+function loadSaved(){try{saved=JSON.parse(localStorage.getItem('vector-intelligence-reports')||'[]');if(!Array.isArray(saved))saved=[]}catch(e){saved=[]}}
+function renderReports(){$('#reportCount').textContent=saved.length;$('#reportTotal').textContent=saved.length+' отчётов';$('#reportsList').innerHTML=saved.length?saved.map((r,i)=>`<div class="report"><div><strong>${escapeHtml(r.title)}</strong><small>${escapeHtml(r.date)} · ${escapeHtml(r.filterLabel||'Вся группа')} · ${escapeHtml(r.query)}</small></div><div class="report-actions"><button class="btn" data-open="${i}">Открыть</button><button class="btn" data-refresh="${i}">Обновить</button><button class="btn" data-share="${i}">Передать</button><button class="btn" data-delete="${i}" aria-label="Удалить отчёт">Удалить</button></div></div>`).join(''):'<div class="empty">Пока нет сохранённых отчётов. Сохраните любой аналитический ответ.</div>'}
+function escapeHtml(x){return String(x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function routeQuestion(raw){const v=raw.toLowerCase();let idx=-1;if(v.includes('налог')&&(v.includes('не хват')||v.includes('денег')||v.includes('средств')||v.includes('кассов')))idx=0;else if(v.includes('пен')||v.includes('просроч'))idx=3;else if(v.includes('контрагент')||v.includes('меридиан')||v.includes('завис')||v.includes('концентрац'))idx=4;else if(v.includes('налог')&&(v.includes('нагруз')||v.includes('больше')||v.includes('рост')||v.includes('платеж')))idx=1;else if(v.includes('выруч'))idx=2;if(idx<0){$('#answerBody').innerHTML='<div class="empty"><b>Запрос принят, но этот сценарий не реализован в демонстрационном прототипе.</b><br><br>В рабочей системе вопрос должен быть обработан аналитическим слоем. В этом демо доступны пять сценариев из тестового задания — попробуйте переформулировать запрос в рамках этих данных.</div>';$('#answerLabel').textContent='Запрос вне демо-сценариев';$('#answerTag').textContent='НЕТ СЦЕНАРИЯ';$('#queryEchoText').textContent=raw;currentQuestion=raw;hasQuestion=true;composerMode='refine';$('#saveBtn').disabled=true;$('#mainQuestionInput').value='';syncComposer();$('#chatHint').textContent='Можно задать другой вопрос через «Новый вопрос» или выбрать один из пяти поддерживаемых сценариев.';return}active=idx;filter='all';currentQuestion=raw;lastRefinement='';hasQuestion=true;composerMode='refine';renderQuestion()}
+function applyRefinement(){const input=$('#mainQuestionInput'),raw=input.value.trim(),v=raw.toLowerCase();if(!raw)return;if(v.includes('прошл')||v.includes('2025')||v.includes('год')){$('#chatHint').textContent='Недостаточно данных: в наборе задания нет показателей за 2025 год. Фильтры и текущий ответ не изменены.';toast('Сравнение невозможно: нет данных за 2025 год');input.value='';return}if(v.includes('торгов')){filter='trade';lastRefinement=raw;renderQuestion();$('#chatHint').textContent='Применён фильтр: Вектор-Торг. Вывод, показатели, визуализация и таблица обновлены для выбранной компании.';toast('Анализ пересчитан для Вектор-Торг')}else if(v.includes('детал')||v.includes('все компании')||v.includes('всю группу')||v.includes('сброс')){filter='all';lastRefinement=raw;renderQuestion();$('#chatHint').textContent='Показаны данные по всей группе. Фильтр снят.';toast('Показана вся группа')}else if(v.includes('подробнее')||v.includes('источник')||v.includes('расч')){lastRefinement=raw;const first=qs[active].sources[0];openSource(first);input.value='';$('#chatHint').textContent='Открыты исходные данные и расчёты для текущего ответа.'}else{$('#chatHint').textContent='В демо доступны уточнения: «только торговые компании», «покажи детализацию», «сравни с прошлым годом», «покажи источник». Другие формулировки требуют расширения аналитического слоя.';toast('Это уточнение не поддерживается демо-сценарием');input.value=''}}
+function openSource(id){const x=sourceInfo[id];if(!x)return;$('#sourceModalTitle').textContent=x.title;$('#sourceModalIntro').textContent=x.intro;$('#sourceModalBody').innerHTML=x.body();$('#sourceModal').classList.remove('hidden')}
+function closeSource(){ $('#sourceModal').classList.add('hidden') }
+$('#mainAskBtn').addEventListener('click',()=>{const raw=$('#mainQuestionInput').value.trim();if(!raw){toast(hasQuestion&&composerMode==='refine'?'Введите уточнение':'Введите вопрос, чтобы начать анализ');$('#mainQuestionInput').focus();return}if(hasQuestion&&composerMode==='refine')applyRefinement();else routeQuestion(raw)});
+$('#composerModeBtn').addEventListener('click',()=>{if(composerMode==='refine'){composerMode='new';$('#mainQuestionInput').value='';}else{composerMode='refine';$('#mainQuestionInput').value='';}syncComposer();$('#mainQuestionInput').focus()});
+$('#mainQuestionInput').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('#mainAskBtn').click()}});
+document.querySelectorAll('.qbtn').forEach(b=>b.addEventListener('click',()=>{const input=$('#mainQuestionInput');composerMode='new';syncComposer();input.value=qs[+b.dataset.q].title;input.focus();document.querySelectorAll('.qbtn').forEach(x=>x.classList.toggle('active',x===b));$('#chatHint').textContent=hasQuestion?'Подготовлен новый самостоятельный запрос. Предыдущий анализ не изменится, пока вы не отправите вопрос.':'Вопрос подставлен в поле. Нажмите «Отправить вопрос», чтобы получить анализ.';}));
+document.querySelectorAll('.navitem[data-question]').forEach(b=>b.addEventListener('click',()=>{active=+b.dataset.question;filter='all';currentQuestion=qs[active].title;lastRefinement='';hasQuestion=true;composerMode='refine';switchView('analytics');renderQuestion()}));
+document.querySelectorAll('.navitem[data-view]').forEach(b=>b.addEventListener('click',()=>switchView(b.dataset.view)));
+['backAnalytics','backAnalytics2','backAnalytics3'].forEach(id=>$('#'+id).addEventListener('click',()=>switchView('analytics')));
+$('#saveBtn').addEventListener('click',()=>{const report={id:Date.now(),questionIndex:active,title:qs[active].title,query:currentQuestion||qs[active].title,filter,filterLabel:filter==='trade'?'Вектор-Торг':'Вся группа',refinement:lastRefinement,date:new Date().toLocaleString('ru-RU'),answerHtml:$('#answerBody').innerHTML,tag:qs[active].tag};saved.unshift(report);persist();renderReports();toast('Отчёт сохранён вместе с вопросом и фильтрами')});
+$('#resetBtn').addEventListener('click',()=>{active=0;filter='all';currentQuestion='';lastRefinement='';$('#mainQuestionInput').value='';$('#queryEchoText').textContent='Выберите пример запроса выше или введите свой вопрос';$('#answerBody').innerHTML='<div class="empty">Ответ появится здесь после отправки вопроса.</div>';$('#answerLabel').textContent='Результат анализа';$('#answerTag').textContent='ОЖИДАЕТ ЗАПРОС';$('#saveBtn').disabled=true;hasQuestion=false;composerMode='refine';syncComposer();renderRecommendation();$('#chatHint').textContent='После ответа вы можете продолжить диалог в том же поле выше — контекст текущего анализа сохранится.';$('#filterState').innerHTML='';document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('active'));renderSources();renderTable();toast('Можно задать новый вопрос')});
+
+document.addEventListener('click',e=>{const src=e.target.closest('[data-source]');if(src){openSource(src.dataset.source);return}const open=e.target.closest('[data-open]');if(open){const r=saved[+open.dataset.open];if(r){active=r.questionIndex;filter=r.filter||'all';currentQuestion=r.query;lastRefinement=r.refinement||'';hasQuestion=true;composerMode='refine';switchView('analytics');renderQuestion();$('#answerBody').innerHTML=r.answerHtml||qs[active].html();$('#queryEchoText').textContent=r.query;toast('Сохранённый отчёт открыт')}return}const refresh=e.target.closest('[data-refresh]');if(refresh){const r=saved[+refresh.dataset.refresh];if(r){const previousActive=active,previousFilter=filter;active=r.questionIndex;filter=r.filter||'all';r.date=new Date().toLocaleString('ru-RU');r.answerHtml=qs[r.questionIndex].html();active=previousActive;filter=previousFilter;persist();renderReports();toast('Отчёт пересчитан и обновлён по демо-данным')}return}const share=e.target.closest('[data-share]');if(share){const r=saved[+share.dataset.share];if(r){const plain=r.answerHtml.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim();$('#shareText').value=`${r.title}\n${r.date}\nФильтр: ${r.filterLabel}\n\n${plain}\n\nVECTOR INTELLIGENCE · Демо-данные`;$('#shareModal').classList.remove('hidden')}return}const del=e.target.closest('[data-delete]');if(del){saved.splice(+del.dataset.delete,1);persist();renderReports();toast('Отчёт удалён');return}if(e.target.id==='clearFilter'){filter='all';renderQuestion();toast('Фильтр снят')}});
+$('#closeSourceModal').addEventListener('click',closeSource);$('#sourceModal').addEventListener('click',e=>{if(e.target.id==='sourceModal')closeSource()});$('#closeShareModal').addEventListener('click',()=>$('#shareModal').classList.add('hidden'));$('#shareModal').addEventListener('click',e=>{if(e.target.id==='shareModal')$('#shareModal').classList.add('hidden')});$('#copyShare').addEventListener('click',()=>{const t=$('#shareText');t.select();if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t.value).then(()=>toast('Сводка скопирована')).catch(()=>toast('Текст выделен — нажмите Ctrl+C'))}else toast('Текст выделен — нажмите Ctrl+C')});document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeSource();$('#shareModal').classList.add('hidden')}});
+loadSaved();hasQuestion=false;composerMode='refine';syncComposer();renderRecommendation();$('#chatHint').textContent='После ответа вы можете продолжить диалог в том же поле выше — контекст текущего анализа сохранится.';$('#queryEchoText').textContent='Выберите пример запроса выше или введите свой вопрос';$('#answerBody').innerHTML='<div class="empty">Ответ появится здесь после отправки вопроса.</div>';$('#answerTag').textContent='ОЖИДАЕТ ЗАПРОС';$('#saveBtn').disabled=true;renderSources();renderTable();renderReports();
+</script>
+</body></html>
